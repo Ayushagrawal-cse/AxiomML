@@ -29,6 +29,11 @@ def test_scalar_multiply():
     np.testing.assert_array_equal(result, np.array([6.0, 9.0]))
 
 
+def test_scalar_multiply_handles_negative_and_zero_values():
+    result = scalar_multiply([1, 0, -1], -2)
+    np.testing.assert_array_equal(result, np.array([-2.0, 0.0, 2.0]))
+
+
 def test_create_vector_rejects_empty_vector():
     with pytest.raises(ValueError):
         create_vector([])
