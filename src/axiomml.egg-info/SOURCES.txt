@@ -13,7 +13,10 @@ src/axiomml/deep_learning/backpropagation/__init__.py
 src/axiomml/deep_learning/neural_networks/__init__.py
 src/axiomml/foundations/__init__.py
 src/axiomml/foundations/calculus/__init__.py
+src/axiomml/foundations/calculus/derivatives.py
 src/axiomml/foundations/linear_algebra/__init__.py
+src/axiomml/foundations/linear_algebra/matrix.py
+src/axiomml/foundations/linear_algebra/vectors.py
 src/axiomml/foundations/probability/__init__.py
 src/axiomml/information_theory/__init__.py
 src/axiomml/machine_learning/__init__.py
