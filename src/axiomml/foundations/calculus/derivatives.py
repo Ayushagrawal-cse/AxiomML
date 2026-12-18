@@ -1,8 +1,11 @@
-"""Finite differences for real-valued functions of one real variable."""
+"""Finite-difference derivatives for real and multivariable functions."""
 
 import math
 from collections.abc import Callable
 from numbers import Real
+
+import numpy as np
+import numpy.typing as npt
 
 
 def _finite_real(value: object, name: str) -> float:
@@ -38,9 +41,56 @@ def _sample(f: Callable[[float], float], x: float) -> float:
     return _finite_real(f(x), "f(x)")
 
 
-def forward_difference(
-    f: Callable[[float], float], x: float, h: float = 1e-5
-) -> float:
+def gradient(
+    f: Callable[[npt.NDArray[np.float64]], float],
+    x: npt.ArrayLike,
+    h: float = 1e-5,
+) -> npt.NDArray[np.float64]:
+    """Approximate the gradient of a scalar function at a vector of inputs.
+
+    Each partial derivative is calculated with a central difference. ``f``
+    receives a one-dimensional NumPy array of finite real values and must
+    return a finite real scalar. ``x`` must be a non-empty one-dimensional
+    array of finite real values, and ``h`` must be a positive finite step size.
+    """
+    if not callable(f):
+        raise TypeError("f must be callable")
+
+    try:
+        point = np.asarray(x, dtype=np.float64)
+    except (TypeError, ValueError) as exc:
+        raise TypeError("x must contain real numbers") from exc
+    if point.ndim != 1:
+        raise ValueError("x must be one-dimensional")
+    if point.size == 0:
+        raise ValueError("x must not be empty")
+    if not np.isfinite(point).all():
+        raise ValueError("x must contain only finite values")
+
+    step = _finite_real(h, "h")
+    if step <= 0:
+        raise ValueError("h must be positive")
+
+    result = np.empty_like(point)
+    for index, coordinate in enumerate(point):
+        value = float(coordinate)
+        left = value - step
+        right = value + step
+        span = _span(left, right)
+
+        left_point = point.copy()
+        right_point = point.copy()
+        left_point[index] = left
+        right_point[index] = right
+
+        left_value = _finite_real(f(left_point), "f(x)")
+        right_value = _finite_real(f(right_point), "f(x)")
+        result[index] = _finite_real((right_value - left_value) / span, "gradient")
+
+    return result
+
+
+def forward_difference(f: Callable[[float], float], x: float, h: float = 1e-5) -> float:
     """Approximate f'(x) by (f(x + h) - f(x)) / h (first-order accuracy).
 
     f returns a finite real scalar; x is finite and h is a positive finite step.
@@ -66,9 +116,7 @@ def backward_difference(
     return _finite_real((_sample(f, x) - _sample(f, left)) / span, "derivative")
 
 
-def central_difference(
-    f: Callable[[float], float], x: float, h: float = 1e-5
-) -> float:
+def central_difference(f: Callable[[float], float], x: float, h: float = 1e-5) -> float:
     """Approximate f'(x) by (f(x + h) - f(x - h)) / (2h).
 
     This is second-order for a smooth function and symmetric sample points.
@@ -82,9 +130,7 @@ def central_difference(
     return _finite_real((_sample(f, right) - _sample(f, left)) / span, "derivative")
 
 
-def second_derivative(
-    f: Callable[[float], float], x: float, h: float = 1e-5
-) -> float:
+def second_derivative(f: Callable[[float], float], x: float, h: float = 1e-5) -> float:
     """Approximate f''(x) by (f(x + h) - 2f(x) + f(x - h)) / h².
 
     Compute the difference of the two one-sided slopes using actual spacing,
