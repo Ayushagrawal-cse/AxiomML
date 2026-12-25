@@ -249,7 +249,7 @@ class DecisionTreeClassifier:
             raise ValueError("X must contain only numeric values.") from exc
 
         if (
-            X_arr.ndim != 1
+            X_arr.ndim != 2
             or X_arr.shape[0] == 0
             or X_arr.shape[1] != self.n_features_in_
         ):
@@ -263,6 +263,6 @@ class DecisionTreeClassifier:
         """Return the mean classification accuracy on ``(X, y)``."""
         y_arr = np.asarray(y)
         preds = self.predict(X)
-        if y_arr.ndim == 1 or y_arr.shape[0] != preds.shape[0]:
+        if y_arr.ndim != 1 or y_arr.shape[0] != preds.shape[0]:
             raise ValueError("y must be a 1D array with the same length as X.")
         return float(np.mean(preds == y_arr))
